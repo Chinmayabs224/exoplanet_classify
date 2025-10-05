@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exoplanet Classification System</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-navy: #1e3a5f;
+            --soft-beige: #d4c5a9;
+            --light-blue: #8b9dc3;
+            --burlywood: #deb887;
+            --sea-green: #2e8b57;
+            --steel-blue: #4682b4;
+            --indian-red: #cd5c5c;
+            --cream: #faf8f5;
+            --dark-gray: #333333;
+            --light-gray: #f5f5f5;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-gray);
+            background: linear-gradient(135deg, var(--cream) 0%, var(--light-gray) 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--light-blue) 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 0 4px 20px rgba(30, 58, 95, 0.3);
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .logo {
+            font-family: 'Crimson Text', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .logo i {
+            font-size: 2rem;
+            color: var(--soft-beige);
+        }
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        .main-content {
+            padding: 3rem 0;
+        }
+        .section {
+            background: white;
+            margin-bottom: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid rgba(30, 58, 95, 0.1);
+        }
+        .section-header {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--light-blue) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        .section-title {
+            font-family: 'Crimson Text', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .section-description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        .section-content {
+            padding: 2rem;
+        }
+        .classification-interface {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .input-panel, .results-panel {
+            background: var(--light-gray);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 1px solid rgba(30, 58, 95, 0.1);
+        }
+        .panel-title {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary-navy);
+            margin-bottom: 1rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--dark-gray);
+            margin-bottom: 0.5rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid rgba(30, 58, 95, 0.2);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-navy);
+        }
+        .btn {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--light-blue) 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(30, 58, 95, 0.3);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary-navy);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .result-title {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-navy);
+            margin-bottom: 0.5rem;
+        }
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .disposition-confirmed { color: var(--sea-green); }
+        .disposition-candidate { color: var(--steel-blue); }
+        .disposition-false-positive { color: var(--indian-red); }
+        .confidence-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--indian-red) 0%, var(--steel-blue) 50%, var(--sea-green) 100%);
+            transition: width 0.5s ease;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        .spinner {
+            border: 4px solid var(--light-gray);
+            border-top: 4px solid var(--primary-navy);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .footer {
+            background: var(--primary-navy);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+        .footer-content {
+            opacity: 0.8;
+        }
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            .nav-buttons {
+                justify-content: center;
+            }
+            .classification-interface {
+                grid-template-columns: 1fr;
+            }
+            .logo {
+                font-size: 2rem;
+            }
+            .section-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <a href="#" class="logo">
+                        <i class="fas fa-globe-americas"></i>
+                        ExoClassify
+                    </a>
+                    <div class="subtitle">
+                        AI-Powered Exoplanet Classification System
+                    </div>
+                </div>
+                <nav class="nav-buttons">
+                    <a href="#dashboard" class="nav-btn">
+                        <i class="fas fa-chart-bar"></i> Dashboard
+                    </a>
+                    <a href="#classify" class="nav-btn">
+                        <i class="fas fa-search"></i> Classify
+                    </a>
+                    <a href="#heatmap" class="nav-btn">
+                        <i class="fas fa-th"></i> Heatmap
+                    </a>
+                    <a href="#about" class="nav-btn">
+                        <i class="fas fa-info-circle"></i> About
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <main class="main-content">
+        <div class="container">
+            <section id="dashboard" class="section">
+                <div class="section-header">
+                    <h1 class="section-title">Exoplanet Discovery Dashboard</h1>
+                    <p class="section-description">
+                        Interactive visualization of NASA's Kepler exoplanet discovery mission
+                    </p>
+                </div>
+                <div class="section-content">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        <div style="background: linear-gradient(135deg, var(--primary-navy) 0%, var(--light-blue) 100%); color: white; padding: 1.5rem; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(30, 58, 95, 0.2);">
+                            <span style="font-size: 2rem; font-weight: 700; display: block;" id="total-candidates">5,000</span>
+                            <div style="font-size: 0.9rem; opacity: 0.9; margin-top: 0.5rem;">Total Candidates</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, var(--sea-green) 0%, #3aa76d 100%); color: white; padding: 1.5rem; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(46, 139, 87, 0.2);">
+                            <span style="font-size: 2rem; font-weight: 700; display: block;" id="confirmed-planets">718</span>
+                            <div style="font-size: 0.9rem; opacity: 0.9; margin-top: 0.5rem;">Confirmed Planets</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, var(--indian-red) 0%, #e07070 100%); color: white; padding: 1.5rem; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(205, 92, 92, 0.2);">
+                            <span style="font-size: 2rem; font-weight: 700; display: block;" id="false-positives">398</span>
+                            <div style="font-size: 0.9rem; opacity: 0.9; margin-top: 0.5rem;">False Positives</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, var(--steel-blue) 0%, #6ba3d4 100%); color: white; padding: 1.5rem; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(70, 130, 180, 0.2);">
+                            <span style="font-size: 2rem; font-weight: 700; display: block;" id="avg-period">30.1</span>
+                            <div style="font-size: 0.9rem; opacity: 0.9; margin-top: 0.5rem;">Avg Period (days)</div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+                        <div style="background: var(--light-gray); border-radius: 10px; padding: 1rem; border: 1px solid rgba(30, 58, 95, 0.1);">
+                            <h3 style="font-family: 'Crimson Text', serif; font-size: 1.3rem; font-weight: 600; color: var(--primary-navy); margin-bottom: 1rem; text-align: center;">Disposition Distribution</h3>
+                            <iframe src="visualizations/target_distribution.html" style="width: 100%; height: 400px; border: none; border-radius: 8px;"></iframe>
+                        </div>
+                        <div style="background: var(--light-gray); border-radius: 10px; padding: 1rem; border: 1px solid rgba(30, 58, 95, 0.1);">
+                            <h3 style="font-family: 'Crimson Text', serif; font-size: 1.3rem; font-weight: 600; color: var(--primary-navy); margin-bottom: 1rem; text-align: center;">Mission Distribution</h3>
+                            <iframe src="visualizations/mission_distribution.html" style="width: 100%; height: 400px; border: none; border-radius: 8px;"></iframe>
+                        </div>
+                        <div style="background: var(--light-gray); border-radius: 10px; padding: 1rem; border: 1px solid rgba(30, 58, 95, 0.1);">
+                            <h3 style="font-family: 'Crimson Text', serif; font-size: 1.3rem; font-weight: 600; color: var(--primary-navy); margin-bottom: 1rem; text-align: center;">Orbital Period vs Planetary Radius</h3>
+                            <iframe src="visualizations/period_radius_scatter.html" style="width: 100%; height: 400px; border: none; border-radius: 8px;"></iframe>
+                        </div>
+                        <div style="background: var(--light-gray); border-radius: 10px; padding: 1rem; border: 1px solid rgba(30, 58, 95, 0.1);">
+                            <h3 style="font-family: 'Crimson Text', serif; font-size: 1.3rem; font-weight: 600; color: var(--primary-navy); margin-bottom: 1rem; text-align: center;">Signal-to-Noise Distribution</h3>
+                            <iframe src="visualizations/snr_distribution.html" style="width: 100%; height: 400px; border: none; border-radius: 8px;"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="classify" class="section">
+                <div class="section-header">
+                    <h1 class="section-title">Exoplanet Classification Interface</h1>
+                    <p class="section-description">
+                        Enter parameters to classify exoplanet candidates
+                    </p>
+                </div>
+                <div class="section-content">
+                    <div class="classification-interface">
+                        <div class="input-panel">
+                            <h3 class="panel-title">
+                                <i class="fas fa-edit"></i> Manual Classification
+                            </h3>
+                            <form id="classification-form">
+                                <div class="form-group">
+                                    <label class="form-label">1. Flux Drop (ppm) - Transit Depth</label>
+                                    <input type="number" class="form-input" id="flux_drop_ppm"
+                                            placeholder="e.g., 1000" step="1" min="10" max="50000" value="1000"
+                                            title="How much starlight is blocked (ppm)">
+                                    <small style="color: #666;">Bigger drops → bigger planets</small>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">2. Transit Duration (hours)</label>
+                                    <input type="number" class="form-input" id="koi_duration"
+                                            placeholder="e.g., 3.0" step="0.1" min="0.1" max="20" value="3.0"
+                                            title="How long the transit lasts">
+                                    <small style="color: #666;">Used to calculate depth/duration ratio</small>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">3. Impact Parameter (0-1)</label>
+                                    <input type="number" class="form-input" id="koi_impact"
+                                            placeholder="e.g., 0.2" step="0.01" min="0" max="1" value="0.2"
+                                            title="0 = central transit, 1 = grazing">
+                                    <small style="color: #666;">0 = central, 1 = grazing transit</small>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">4. Even-Odd Flag (0 or 1)</label>
+                                    <select class="form-input" id="koi_fpflag_co" title="Even-odd depth mismatch">
+                                        <option value="0">0 - No mismatch (good)</option>
+                                        <option value="1">1 - Mismatch detected (bad)</option>
+                                    </select>
+                                    <small style="color: #666;">Mismatch suggests background binary</small>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">5. Signal-to-Noise Ratio (SNR)</label>
+                                    <input type="number" class="form-input" id="koi_model_snr"
+                                            placeholder="e.g., 35" step="1" min="5" max="1000" value="35"
+                                            title="Detection signal quality">
+                                    <small style="color: #666;">Higher SNR → more trustworthy signal</small>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">6. Stellar Radius (solar radii)</label>
+                                    <input type="number" class="form-input" id="koi_srad"
+                                            placeholder="e.g., 1.0" step="0.1" min="0.1" max="10" value="1.0"
+                                            title="Star size in solar radii">
+                                    <small style="color: #666;">1.0 = Sun-like star</small>
+                                </div>
+                                <button type="submit" class="btn">
+                                    <i class="fas fa-search"></i> Classify Candidate
+                                </button>
+                            </form>
+                        </div>
+                        <div class="results-panel">
+                            <h3 class="panel-title">
+                                <i class="fas fa-chart-pie"></i> Classification Results
+                            </h3>
+                            <div class="loading" id="loading">
+                                <div class="spinner"></div>
+                                <p>Classifying candidate...</p>
+                            </div>
+                            <div id="results-display" style="display: none;">
+                                <div class="result-card">
+                                    <div class="result-title">Predicted Disposition</div>
+                                    <div class="result-value" id="disposition-result">-</div>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-fill" id="confidence-fill" style="width: 0%"></div>
+                                    </div>
+                                    <small>Confidence Score: <span id="confidence-score">-</span>%</small>
+                                </div>
+                                <div class="result-card">
+                                    <div class="result-title">Classification Details</div>
+                                    <div id="classification-details">
+                                        <p><strong>Most Important Features:</strong></p>
+                                        <ul id="important-features"></ul>
+                                    </div>
+                                </div>
+                                <div class="result-card">
+                                    <div class="result-title">Recommendation</div>
+                                    <div id="recommendation">-</div>
+                                </div>
+                            </div>
+                            <div id="no-results" class="text-center" style="padding: 2rem; color: #666;">
+                                <i class="fas fa-rocket" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                                <p>Enter exoplanet parameters to get started with classification</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="section">
+                <div class="section-header">
+                    <h1 class="section-title">Advanced Analysis</h1>
+                    <p class="section-description">
+                        Deep dive into exoplanet parameter space and classification insights
+                    </p>
+                </div>
+                <div class="section-content">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+                        <div style="background: var(--light-gray); border-radius: 10px; padding: 1rem; border: 1px solid rgba(30, 58, 95, 0.1);">
+                            <h3 style="font-family: 'Crimson Text', serif; font-size: 1.3rem; font-weight: 600; color: var(--primary-navy); margin-bottom: 1rem; text-align: center;">Stellar Temperature vs Planetary Radius</h3>
+                            <iframe src="visualizations/stellar_planet_properties.html" style="width: 100%; height: 400px; border: none; border-radius: 8px;"></iframe>
+                        </div>
+                        <div style="background: var(--light-gray); border-radius: 10px; padding: 1rem; border: 1px solid rgba(30, 58, 95, 0.1);">
+                            <h3 style="font-family: 'Crimson Text', serif; font-size: 1.3rem; font-weight: 600; color: var(--primary-navy); margin-bottom: 1rem; text-align: center;">Confidence Score Distribution</h3>
+                            <iframe src="visualizations/confidence_score_distribution.html" style="width: 100%; height: 400px; border: none; border-radius: 8px;"></iframe>
+                        </div>
+                        <div style="background: var(--light-gray); border-radius: 10px; padding: 1rem; border: 1px solid rgba(30, 58, 95, 0.1);">
+                            <h3 style="font-family: 'Crimson Text', serif; font-size: 1.3rem; font-weight: 600; color: var(--primary-navy); margin-bottom: 1rem; text-align: center;">False Positive Analysis</h3>
+                            <iframe src="visualizations/false_positive_analysis.html" style="width: 100%; height: 400px; border: none; border-radius: 8px;"></iframe>
+                        </div>
+                        <div style="background: var(--light-gray); border-radius: 10px; padding: 1rem; border: 1px solid rgba(30, 58, 95, 0.1);">
+                            <h3 style="font-family: 'Crimson Text', serif; font-size: 1.3rem; font-weight: 600; color: var(--primary-navy); margin-bottom: 1rem; text-align: center;">3D Parameter Space</h3>
+                            <iframe src="visualizations/3d_parameter_space.html" style="width: 100%; height: 400px; border: none; border-radius: 8px;"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="heatmap" class="section">
+                <div class="section-header">
+                    <h1 class="section-title">Parameter Correlation Analysis</h1>
+                    <p class="section-description">
+                        Correlation heatmap showing relationships between key exoplanet parameters
+                    </p>
+                </div>
+                <div class="section-content">
+                    <div style="display: flex; justify-content: center; margin-bottom: 2rem;">
+                        <div style="background: var(--light-gray); border-radius: 10px; padding: 1rem; border: 1px solid rgba(30, 58, 95, 0.1); max-width: 900px; width: 100%;">
+                            <h3 style="font-family: 'Crimson Text', serif; font-size: 1.3rem; font-weight: 600; color: var(--primary-navy); margin-bottom: 1rem; text-align: center;">
+                                <i class="fas fa-th"></i> Parameter Correlation Heatmap
+                            </h3>
+                            <iframe src="visualizations/correlation_heatmap.html" style="width: 100%; height: 850px; border: none; border-radius: 8px;"></iframe>
+                            <p style="text-align: center; color: #666; margin-top: 1rem; font-size: 0.9rem;">
+                                Red indicates positive correlation, blue indicates negative correlation. Hover over cells for exact values.
+                            </p>
+                        </div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, var(--soft-beige) 0%, var(--cream) 100%); padding: 2rem; border-radius: 10px; border-left: 4px solid var(--burlywood);">
+                        <h3 style="color: var(--primary-navy); margin-bottom: 1rem; font-family: 'Crimson Text', serif;">
+                            <i class="fas fa-lightbulb"></i> Understanding Correlations
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                            <div>
+                                <strong>Strong Positive (Red):</strong> When one parameter increases, the other tends to increase. Values close to +1.0 indicate strong positive correlation.
+                            </div>
+                            <div>
+                                <strong>Strong Negative (Blue):</strong> When one parameter increases, the other tends to decrease. Values close to -1.0 indicate strong negative correlation.
+                            </div>
+                            <div>
+                                <strong>No Correlation (White):</strong> Values near 0 indicate little to no linear relationship between parameters.
+                            </div>
+                            <div>
+                                <strong>Key Insights:</strong> Look for unexpected correlations that might reveal physical relationships or help identify false positives.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="section">
+                <div class="section-header">
+                    <h1 class="section-title">Flux Drop Intensity Analysis</h1>
+                    <p class="section-description">
+                        Sequential flux drop patterns for confirmed planets vs false positives
+                    </p>
+                </div>
+                <div class="section-content">
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 2rem; margin-bottom: 2rem;">
+                        <div style="background: var(--light-gray); border-radius: 10px; padding: 1rem; border: 1px solid rgba(30, 58, 95, 0.1);">
+                            <h3 style="font-family: 'Crimson Text', serif; font-size: 1.3rem; font-weight: 600; color: var(--sea-green); margin-bottom: 1rem; text-align: center;">
+                                <i class="fas fa-check-circle"></i> Confirmed Planets - Flux Drop Pattern
+                            </h3>
+                            <iframe src="visualizations/confirmed_intensity.html" style="width: 100%; height: 350px; border: none; border-radius: 8px;"></iframe>
+                            <p style="text-align: center; color: #666; margin-top: 1rem; font-size: 0.9rem;">
+                                Sequential flux drop measurements for confirmed exoplanet candidates showing consistent patterns
+                            </p>
+                        </div>
+                        <div style="background: var(--light-gray); border-radius: 10px; padding: 1rem; border: 1px solid rgba(30, 58, 95, 0.1);">
+                            <h3 style="font-family: 'Crimson Text', serif; font-size: 1.3rem; font-weight: 600; color: var(--indian-red); margin-bottom: 1rem; text-align: center;">
+                                <i class="fas fa-times-circle"></i> False Positives - Flux Drop Pattern
+                            </h3>
+                            <iframe src="visualizations/false_positive_intensity.html" style="width: 100%; height: 350px; border: none; border-radius: 8px;"></iframe>
+                            <p style="text-align: center; color: #666; margin-top: 1rem; font-size: 0.9rem;">
+                                Sequential flux drop measurements for false positive detections showing irregular patterns
+                            </p>
+                        </div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, var(--light-blue) 0%, var(--soft-beige) 100%); padding: 2rem; border-radius: 10px; border-left: 4px solid var(--primary-navy);">
+                        <h3 style="color: var(--primary-navy); margin-bottom: 1rem; font-family: 'Crimson Text', serif;">
+                            <i class="fas fa-info-circle"></i> Understanding Flux Drop Patterns
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                            <div>
+                                <strong>Confirmed Planets:</strong> Show more consistent flux drop values with less extreme variations, indicating stable, repeating transit events.
+                            </div>
+                            <div>
+                                <strong>False Positives:</strong> Display more erratic patterns with higher variability, often caused by stellar activity, binary stars, or instrumental artifacts.
+                            </div>
+                            <div>
+                                <strong>Pattern Analysis:</strong> The sequential index represents the order of candidates in the dataset, helping identify systematic differences between true planets and false detections.
+                            </div>
+                            <div>
+                                <strong>Flux Drop (ppm):</strong> Measured in parts per million, representing the fractional decrease in stellar brightness during a transit event.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="about" class="section">
+                <div class="section-header">
+                    <h1 class="section-title">About the Project</h1>
+                    <p class="section-description">
+                        Understanding exoplanet discovery through machine learning
+                    </p>
+                </div>
+                <div class="section-content">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                        <div>
+                            <h3 style="color: var(--primary-navy); margin-bottom: 1rem; font-family: 'Crimson Text', serif;">
+                                <i class="fas fa-star"></i> Project Overview
+                            </h3>
+                            <p style="margin-bottom: 1rem;">
+                                This system uses advanced machine learning algorithms to classify exoplanet candidates
+                                from NASA's Kepler mission. By analyzing key parameters such as transit depth, 
+                                duration, and signal quality, the system can distinguish between confirmed planets 
+                                and false positives.
+                            </p>
+                            <p>
+                                The goal is to improve the efficiency of exoplanet validation and help prioritize
+                                follow-up observations for the most promising candidates.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--primary-navy); margin-bottom: 1rem; font-family: 'Crimson Text', serif;">
+                                <i class="fas fa-cogs"></i> The 6 Model Features
+                            </h3>
+                            <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+                                <li style="margin-bottom: 0.5rem;"><strong>1. log_flux_drop:</strong> Log₁₀ of transit depth</li>
+                                <li style="margin-bottom: 0.5rem;"><strong>2. depth_per_dur:</strong> Depth ÷ duration ratio</li>
+                                <li style="margin-bottom: 0.5rem;"><strong>3. impact:</strong> Impact parameter (0-1)</li>
+                                <li style="margin-bottom: 0.5rem;"><strong>4. even_odd:</strong> Even-odd mismatch flag</li>
+                                <li style="margin-bottom: 0.5rem;"><strong>5. snr:</strong> Signal-to-noise ratio</li>
+                                <li style="margin-bottom: 0.5rem;"><strong>6. st_rad:</strong> Stellar radius (solar radii)</li>
+                            </ul>
+                            <p style="margin-top: 1rem; font-size: 0.9rem;">
+                                <strong>Algorithm:</strong> Random Forest (600 trees)<br>
+                                <strong>Dataset:</strong> 5,000+ Kepler candidates
+                            </p>
+                        </div>
+                    </div>
+                    <div style="background: var(--light-gray); padding: 2rem; border-radius: 10px; border-left: 4px solid var(--sea-green);">
+                        <h3 style="color: var(--primary-navy); margin-bottom: 1rem; font-family: 'Crimson Text', serif;">
+                            <i class="fas fa-lightbulb"></i> Understanding the Parameters
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                            <div>
+                                <strong>Flux Drop (log_flux_drop):</strong> How much starlight is blocked during transit.
+                                Bigger drops indicate larger planets blocking more light.
+                            </div>
+                            <div>
+                                <strong>Depth/Duration Ratio:</strong> A "shape" proxy for the transit.
+                                Short, deep events score high; long, shallow ones score low.
+                            </div>
+                            <div>
+                                <strong>Impact Parameter:</strong> Transit geometry (0 = central, 1 = grazing).
+                                Grazing transits are more likely to be mimicked by background binaries.
+                            </div>
+                            <div>
+                                <strong>Even-Odd Flag:</strong> Detects depth mismatches between alternate transits.
+                                A classic sign of a background eclipsing binary, not a planet.
+                            </div>
+                            <div>
+                                <strong>Signal-to-Noise (SNR):</strong> Detection quality and trustworthiness.
+                                Higher SNR means more reliable signal and confident detection.
+                            </div>
+                            <div>
+                                <strong>Stellar Radius:</strong> Star size affects transit depth and shape.
+                                Combined with depth, it determines the actual planet radius.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2025 ExoClassify - AI-Powered Exoplanet Classification System</p>
+                <p>Built with NASA Kepler mission data and Random Forest machine learning</p>
+            </div>
+        </div>
+    </footer>
+    <script>
+        document.getElementById('classification-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results-display').style.display = 'none';
+            document.getElementById('no-results').style.display = 'none';
+            
+            const data = {
+                flux_drop_ppm: parseFloat(document.getElementById('flux_drop_ppm').value),
+                koi_depth: parseFloat(document.getElementById('flux_drop_ppm').value), // Same as flux_drop
+                koi_duration: parseFloat(document.getElementById('koi_duration').value),
+                koi_impact: parseFloat(document.getElementById('koi_impact').value),
+                koi_fpflag_co: parseInt(document.getElementById('koi_fpflag_co').value),
+                koi_model_snr: parseFloat(document.getElementById('koi_model_snr').value),
+                koi_srad: parseFloat(document.getElementById('koi_srad').value)
+            };
+            
+            try {
+                const response = await fetch('/api/classify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('disposition-result').textContent = result.disposition;
+                    document.getElementById('disposition-result').className = 'result-value disposition-' + 
+                        result.disposition.toLowerCase().replace(' ', '-');
+                    document.getElementById('confidence-score').textContent = result.confidence;
+                    document.getElementById('confidence-fill').style.width = result.confidence + '%';
+                    document.getElementById('recommendation').textContent = result.recommendation;
+                    
+                    const featuresList = document.getElementById('important-features');
+                    featuresList.innerHTML = '';
+                    result.important_features.forEach(feature => {
+                        const li = document.createElement('li');
+                        li.textContent = feature;
+                        featuresList.appendChild(li);
+                    });
+                    
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('results-display').style.display = 'block';
+                } else {
+                    alert('Error: ' + result.error);
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('no-results').style.display = 'block';
+                }
+            } catch (error) {
+                alert('Error connecting to server: ' + error.message);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('no-results').style.display = 'block';
+            }
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Load summary statistics
+        fetch('visualizations/summary_statistics.json')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('total-candidates').textContent = data.total_candidates.toLocaleString();
+                document.getElementById('confirmed-planets').textContent = data.confirmed_planets.toLocaleString();
+                document.getElementById('false-positives').textContent = data.false_positives.toLocaleString();
+                document.getElementById('avg-period').textContent = data.avg_period.toFixed(1);
+            })
+            .catch(error => {
+                console.log('Using default statistics');
+            });
+    </script>
+</body>
+</html>

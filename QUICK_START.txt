@@ -1,0 +1,94 @@
+╔══════════════════════════════════════════════════════════════╗
+║           ExoClassify - Quick Start Guide                   ║
+╚══════════════════════════════════════════════════════════════╝
+
+📋 PREREQUISITES
+   ✓ Python 3.8+
+   ✓ pip installed
+
+🚀 SETUP (First Time Only)
+
+   1. Install dependencies:
+      pip install -r requirements.txt
+
+   2. Train the model:
+      python app.py
+      (Wait ~30-60 seconds)
+
+🌐 START THE WEB APP
+
+   Windows:
+      Double-click: start_server.bat
+   
+   Or manually:
+      python flask_app.py
+
+   Then open browser to:
+      http://localhost:5000
+
+🧪 TEST THE API
+
+   python test_api.py
+
+📊 EXAMPLE INPUTS
+
+   Strong Planet (Earth-like):
+      Flux Drop: 1000 ppm
+      Duration: 3.0 hours
+      Impact: 0.2 (central)
+      Even-Odd: 0 (no mismatch)
+      SNR: 35
+      Stellar Radius: 1.0
+
+   Weak Signal (False Positive):
+      Flux Drop: 100 ppm
+      Duration: 1.0 hours
+      Impact: 0.8 (grazing)
+      Even-Odd: 1 (mismatch!)
+      SNR: 8
+      Stellar Radius: 1.0
+
+   Large Planet (Jupiter-like):
+      Flux Drop: 5000 ppm
+      Duration: 5.0 hours
+      Impact: 0.1 (central)
+      Even-Odd: 0 (no mismatch)
+      SNR: 50
+      Stellar Radius: 1.0
+
+🛠️ TROUBLESHOOTING
+
+   Model not found?
+      → Run: python app.py
+
+   Port in use?
+      → Change port in flask_app.py (line 95)
+
+   Import errors?
+      → Run: pip install -r requirements.txt
+
+📁 KEY FILES
+
+   flask_app.py     - Web server
+   index.html       - Frontend UI
+   app.py           - Model training
+   test_api.py      - API tests
+   SETUP_GUIDE.md   - Full documentation
+
+🎯 QUICK COMMANDS
+
+   Start server:    python flask_app.py
+   Train model:     python app.py
+   Test API:        python test_api.py
+   Stop server:     Ctrl+C
+
+💡 TIPS
+
+   • Higher SNR = stronger signal
+   • Typical depth: 100-10000 ppm
+   • Most transits: 1-10 hours
+   • Impact 0-0.3 = good, 0.7-1.0 = suspicious
+   • Even-Odd 0 = good, 1 = likely false positive
+   • Confidence >80% = high quality
+
+🌟 ENJOY CLASSIFYING EXOPLANETS!

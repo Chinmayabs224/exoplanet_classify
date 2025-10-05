@@ -1,0 +1,234 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    ExoClassify System Architecture                          ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                              USER INTERFACE                                  │
+│  ┌────────────────────────────────────────────────────────────────────────┐ │
+│  │                         Web Browser                                    │ │
+│  │  ┌──────────────────────────────────────────────────────────────────┐ │ │
+│  │  │                      index.html                                  │ │ │
+│  │  │                                                                  │ │ │
+│  │  │  ┌────────────────────┐    ┌────────────────────┐              │ │ │
+│  │  │  │  Input Form        │    │  Results Panel     │              │ │ │
+│  │  │  │  • Transit Depth   │    │  • Disposition     │              │ │ │
+│  │  │  │  • Duration        │    │  • Confidence      │              │ │ │
+│  │  │  │  • SNR             │    │  • Features        │              │ │ │
+│  │  │  │  [Classify Button] │    │  • Recommendation  │              │ │ │
+│  │  │  └────────────────────┘    └────────────────────┘              │ │ │
+│  │  │                                                                  │ │ │
+│  │  │  JavaScript: Fetch API, Event Handlers, DOM Manipulation       │ │ │
+│  │  └──────────────────────────────────────────────────────────────────┘ │ │
+│  └────────────────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────────┘
+                                      ↕
+                            HTTP POST /api/classify
+                            JSON: {depth, duration, snr}
+                                      ↕
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                           FLASK WEB SERVER                                   │
+│  ┌────────────────────────────────────────────────────────────────────────┐ │
+│  │                        flask_app.py                                    │ │
+│  │                                                                        │ │
+│  │  ┌──────────────────────────────────────────────────────────────────┐ │ │
+│  │  │  Routes                                                          │ │ │
+│  │  │  • GET  /              → Serve index.html                        │ │ │
+│  │  │  • POST /api/classify  → Process classification                 │ │ │
+│  │  │  • GET  /api/stats     → Return statistics                      │ │ │
+│  │  └──────────────────────────────────────────────────────────────────┘ │ │
+│  │                                                                        │ │
+│  │  ┌──────────────────────────────────────────────────────────────────┐ │ │
+│  │  │  Feature Engineering Function                                    │ │ │
+│  │  │  build_features(data):                                           │ │ │
+│  │  │    • log_flux_drop = log10(flux_drop_ppm + 1)                   │ │ │
+│  │  │    • depth_per_dur = depth / (duration + 1e-6)                  │ │ │
+│  │  │    • impact = 0.2 (default)                                     │ │ │
+│  │  │    • even_odd = 0 (default)                                     │ │ │
+│  │  │    • snr = model_snr                                            │ │ │
+│  │  │    • st_rad = 1.0 (default)                                     │ │ │
+│  │  └──────────────────────────────────────────────────────────────────┘ │ │
+│  │                                                                        │ │
+│  │  ┌──────────────────────────────────────────────────────────────────┐ │ │
+│  │  │  Classification Logic                                            │ │ │
+│  │  │  1. Receive JSON input                                           │ │ │
+│  │  │  2. Create DataFrame                                             │ │ │
+│  │  │  3. Engineer features                                            │ │ │
+│  │  │  4. Call model.predict()                                         │ │ │
+│  │  │  5. Get probabilities                                            │ │ │
+│  │  │  6. Format response                                              │ │ │
+│  │  │  7. Return JSON                                                  │ │ │
+│  │  └──────────────────────────────────────────────────────────────────┘ │ │
+│  └────────────────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────────┘
+                                      ↕
+                          Load model from disk
+                                      ↕
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                        MACHINE LEARNING MODEL                                │
+│  ┌────────────────────────────────────────────────────────────────────────┐ │
+│  │              kepler_rf_planet_classifier.joblib                        │ │
+│  │                                                                        │ │
+│  │  ┌──────────────────────────────────────────────────────────────────┐ │ │
+│  │  │  Pipeline                                                        │ │ │
+│  │  │  ┌────────────────┐         ┌────────────────────────────────┐  │ │ │
+│  │  │  │ StandardScaler │   →     │  RandomForestClassifier        │  │ │ │
+│  │  │  │ • Normalize    │         │  • 600 trees                   │  │ │ │
+│  │  │  │ • Mean = 0     │         │  • Max depth = None            │  │ │ │
+│  │  │  │ • Std = 1      │         │  • Class weight = balanced     │  │ │ │
+│  │  │  └────────────────┘         │  • Random state = 42           │  │ │ │
+│  │  │                             └────────────────────────────────┘  │ │ │
+│  │  └──────────────────────────────────────────────────────────────────┘ │ │
+│  │                                                                        │ │
+│  │  Input: [log_flux_drop, depth_per_dur, impact, even_odd, snr, st_rad]│ │
+│  │  Output: [class_prediction, probability_array]                        │ │
+│  └────────────────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────────┘
+                                      ↕
+                          Trained on dataset
+                                      ↕
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                              TRAINING DATA                                   │
+│  ┌────────────────────────────────────────────────────────────────────────┐ │
+│  │         cumulative_2025.10.03_09.19.15_with_flux.csv                   │ │
+│  │                                                                        │ │
+│  │  Rows: 5000+                                                           │ │
+│  │  Columns: 18+ features                                                 │ │
+│  │                                                                        │ │
+│  │  Key Features:                                                         │ │
+│  │  • kepid              - Kepler ID                                      │ │
+│  │  • kepoi_name         - KOI name                                       │ │
+│  │  • koi_disposition    - Label (CONFIRMED, FALSE POSITIVE, CANDIDATE)   │ │
+│  │  • koi_period         - Orbital period (days)                          │ │
+│  │  • koi_depth          - Transit depth (ppm)                            │ │
+│  │  • koi_duration       - Transit duration (hours)                       │ │
+│  │  • koi_model_snr      - Signal-to-noise ratio                          │ │
+│  │  • koi_impact         - Impact parameter                               │ │
+│  │  • koi_fpflag_co      - Even-odd flag                                  │ │
+│  │  • koi_srad           - Stellar radius                                 │ │
+│  │  • flux_drop_ppm      - Flux drop                                      │ │
+│  │  • ... and more                                                        │ │
+│  └────────────────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                            DATA FLOW DIAGRAM                                 ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+User Input                Feature Engineering           Model Prediction
+─────────────────────────────────────────────────────────────────────────────
+
+Transit Depth: 1000      log_flux_drop = log10(1001)   StandardScaler
+Duration: 3.0       →    depth_per_dur = 1000/3.0  →   Normalize     →
+SNR: 35                  impact = 0.2                   
+                         even_odd = 0                   Random Forest
+                         snr = 35                       600 trees     →
+                         st_rad = 1.0                   Vote & Average
+
+                                                        Prediction
+                                                        ──────────────
+                                                        Class: 1 (CONFIRMED)
+                                                        Prob: [0.15, 0.85]
+                                                        Confidence: 85%
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          TRAINING WORKFLOW                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│ Load CSV    │ →  │ Engineer     │ →  │ Train/Test   │ →  │ Train Model  │
+│ 5000+ rows  │    │ Features     │    │ Split 70/30  │    │ Random Forest│
+└─────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
+                                                                    ↓
+┌─────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│ Save Model  │ ←  │ Evaluate     │ ←  │ Make         │ ←  │ Fit on       │
+│ .joblib     │    │ Metrics      │    │ Predictions  │    │ Training Set │
+└─────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                        DEPLOYMENT WORKFLOW                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│ Install     │ →  │ Train Model  │ →  │ Start Flask  │ →  │ Open Browser │
+│ Dependencies│    │ python app.py│    │ Server       │    │ localhost    │
+└─────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
+                                                                    ↓
+                                                            ┌──────────────┐
+                                                            │ Make         │
+                                                            │ Predictions  │
+                                                            └──────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          FILE DEPENDENCIES                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+app.py
+  ├── Reads: cumulative_2025.10.03_09.19.15_with_flux.csv
+  ├── Uses: pandas, numpy, sklearn, matplotlib, seaborn
+  └── Creates: kepler_rf_planet_classifier.joblib
+
+flask_app.py
+  ├── Reads: kepler_rf_planet_classifier.joblib
+  ├── Serves: index.html
+  ├── Uses: flask, flask-cors, pandas, numpy, joblib
+  └── Provides: REST API endpoints
+
+index.html
+  ├── Calls: /api/classify (POST)
+  ├── Calls: /api/stats (GET)
+  ├── Uses: Font Awesome, Google Fonts
+  └── Displays: Classification results
+
+test_api.py
+  ├── Calls: All API endpoints
+  ├── Uses: requests library
+  └── Validates: Server functionality
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         TECHNOLOGY STACK                                     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Backend                  ML/Data                 Frontend
+────────────────────────────────────────────────────────────────────────
+Flask 3.0               scikit-learn 1.3        HTML5
+Flask-CORS 4.0          pandas 2.1              CSS3
+Python 3.8+             numpy 1.26              JavaScript ES6
+                        joblib 1.3              Font Awesome 6.0
+                        matplotlib 3.8          Google Fonts
+                        seaborn 0.13
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                      PERFORMANCE CHARACTERISTICS                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Model Training:         ~30-60 seconds
+Model Loading:          ~1-2 seconds
+Prediction Time:        <100 milliseconds
+API Response Time:      <200 milliseconds
+Page Load Time:         <1 second
+Memory Usage:           ~200-300 MB
+Model File Size:        ~50-100 MB
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                            SECURITY NOTES                                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+✓ Input validation on frontend (min/max values)
+✓ Error handling in Flask routes
+✓ CORS enabled for development
+✓ No sensitive data stored
+✓ No authentication required (demo app)
+✓ Local deployment only (not production-ready)
+
+For production deployment:
+  • Add authentication
+  • Implement rate limiting
+  • Use HTTPS
+  • Add input sanitization
+  • Configure CORS properly
+  • Add logging and monitoring
+  • Use production WSGI server (gunicorn)
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          END OF ARCHITECTURE                                 ║
+╚══════════════════════════════════════════════════════════════════════════════╝
